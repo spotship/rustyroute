@@ -44,7 +44,7 @@ That is the whole setup on your side. The default features bake the
 50 km graph into your binary, so the snippet below runs as-is — no
 environment variable, no data directory, nothing to configure. Note that
 rustyroute's *own* first build is slow: its `build.rs` compiles a
-bundled SQLite and parses ~17 MiB of GeoPackages into the five graph
+bundled SQLite and parses ~16 MiB of GeoPackages into the five graph
 archives. That cost is paid once, at build time; every run afterwards
 just memory-maps the result.
 
@@ -448,18 +448,28 @@ Two numbers are asserted by the test suite as budgets: a cold
 `Graph::load(50)` under 50 ms and a warm one under 1 ms. That test is
 `#[ignore]`d, because CI runners vary too much for a hard timing gate.
 
-Measured on a Linux host with rustc 1.97, release profile:
+Measured on 2026-12-28 on an Apple M1 Max (macOS 27.3) with rustc
+1.94.1, release profile:
 
 | Operation | Time |
 |---|---|
-| `Graph::load(50)` — cold | 27 µs |
-| `Graph::load(50)` — warm | 26 µs |
-| `Graph::from_bytes(BYTES_50KM)` | 2 µs |
-| `route()` — 50 km, Marseille → Shanghai (106 points) | 5.4 ms |
-| `route()` — 5 km, same pair (204 points) | 29 ms |
+| `Graph::load(50)` — first call in a process | 51 µs |
+| `Graph::load(50)` — every later call | 18 µs |
+| `Graph::from_bytes(BYTES_50KM)` | 75 ns |
+| `route()` — 50 km, Marseille → Shanghai (106 points) | 1.2 ms |
+| `route()` — 5 km, same pair (204 points) | 6.6 ms |
 
 The `from_bytes` and 50 km rows need `data-50km` (on by default); the
 5 km row needs `data-5km`, which is not.
+
+Each figure is a median. The first-call row is one load per process
+over 31 fresh processes, and ranged from 39 µs to 166 µs; the archive
+was already in the operating system's file cache, so a load from a cold
+disk is not measured here. `cargo bench` covers the later-call load and
+the 50 km route (`graph_load_50km/cold` and
+`route_marseille_shanghai_50km/open`) and agrees with both rows. The
+other three rows have no benchmark and were timed with a one-off
+program.
 
 Loading is effectively free: the archive is mmapped or already resident
 in the binary, and rkyv reads it in place with no deserialisation. The
