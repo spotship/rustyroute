@@ -193,6 +193,11 @@ fn is_fresh(bin: &Path, manifest: &Path) -> bool {
 fn start_server() -> Server {
     let child = Command::new(example_binary())
         .env("PORT", "0")
+        // The example reads HOST too. A HOST inherited from the
+        // developer's shell or a CI runner would move the bind off
+        // loopback, where `get` below (which dials 127.0.0.1) cannot be
+        // sure of reaching it — or fail the bind outright.
+        .env_remove("HOST")
         .stdout(Stdio::piped())
         // Inherited, not piped: an undrained pipe blocks the child once
         // it fills, and it is the only unbounded-blocking surface here.
@@ -217,7 +222,8 @@ fn start_server() -> Server {
         .expect("read the server's listening line");
 
     // "listening on http://127.0.0.1:34567" — the example binds loopback
-    // unless HOST is set, and this test does not set it.
+    // unless HOST is set, and `env_remove("HOST")` above guarantees it
+    // is not.
     server.port = line
         .rsplit(':')
         .next()
