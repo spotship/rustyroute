@@ -41,9 +41,32 @@ fn fuzz_workflow_exists_and_is_named_fuzz() {
 #[test]
 fn fuzz_workflow_uses_nightly_and_installs_cargo_fuzz() {
     let w = read(".github/workflows/fuzz.yaml");
+    // Either the floating `@nightly` branch or a 40-hex commit SHA followed
+    // by a `# nightly` comment, the form Renovate's
+    // `helpers:pinGitHubActionDigests` writes (same rule as `pins_action` in
+    // `tests/audit_workflow.rs`).
+    let pins_nightly = w
+        .lines()
+        .filter(|l| !l.trim_start().starts_with('#'))
+        .filter_map(|l| {
+            l.split_once("dtolnay/rust-toolchain@")
+                .map(|(_, rest)| rest)
+        })
+        .any(|rest| {
+            let (git_ref, tail) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+            git_ref == "nightly"
+                || (git_ref.len() == 40
+                    && git_ref.bytes().all(|b| b.is_ascii_hexdigit())
+                    && tail
+                        .trim()
+                        .strip_prefix('#')
+                        .is_some_and(|c| c.trim() == "nightly"))
+        });
     assert!(
-        w.contains("dtolnay/rust-toolchain@nightly"),
-        "cargo-fuzz needs a nightly sanitizer toolchain"
+        pins_nightly,
+        "cargo-fuzz needs a nightly sanitizer toolchain: pin \
+         dtolnay/rust-toolchain to `@nightly`, or to a commit SHA followed \
+         by a `# nightly` comment"
     );
     assert!(w.contains("tool: cargo-fuzz"), "must install cargo-fuzz");
 }
