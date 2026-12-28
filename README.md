@@ -258,6 +258,21 @@ curl "localhost:3000/route?fromLatLng=43.30,5.37&toLatLng=31.23,121.47"
 }
 ```
 
+Add `block` with a comma-separated list of [edge groups](#edge-groups)
+to route around them:
+
+```sh
+curl "localhost:3000/route?fromLatLng=43.30,5.37&toLatLng=31.23,121.47&block=suezCanal"
+```
+
+That is the same voyage sent around Africa, 25,047 km in place of
+16,354 km. Unparseable coordinates and unknown group names return
+`400`, and a destination that blocking makes unreachable returns `404`;
+every error body is `{"error": "..."}`.
+
+The graph is loaded once, on the first request, and shared by every
+request after it: `route` neither mutates nor copies it.
+
 **Mind the coordinate order.** `rustyroute` speaks `(lat, lng)`, because
 that is the order people write coordinates in. GeoJSON positions are
 `[lng, lat]`. The example does that swap once, at the response boundary,
@@ -378,7 +393,8 @@ use. Sizes are the rkyv archive baked into your binary:
 To swap the default resolution, turn the defaults off and pick another:
 
 ```toml
-rustyroute = { version = "0.1", default-features = false, features = ["data-20km"] }
+# Until the first crates.io release; afterwards replace `git = "..."` with `version = "0.1"`
+rustyroute = { git = "https://github.com/spotship/rustyroute", default-features = false, features = ["data-20km"] }
 ```
 
 Two other ways to get graph data in:
