@@ -3,14 +3,14 @@
 //!
 //! The ticket's first acceptance criterion is a runtime one —
 //! "`cargo run --example axum_server` boots; `curl …` returns valid
-//! GeoJSON with coordinates in `[lng, lat]` order" — and until this file
+//! `GeoJSON` with coordinates in `[lng, lat]` order" — and until this file
 //! existed it was only ever checked by hand. `tests/readme_contract.rs`
 //! proves the README and the example agree *textually*; this proves the
 //! example actually works.
 //!
 //! What each test guards:
 //!   AC1 coordinate order  -> `route_returns_geojson_in_lng_lat_order`
-//!   AC1 valid GeoJSON     -> `self_route_still_emits_a_valid_linestring`
+//!   AC1 valid `GeoJSON`   -> `self_route_still_emits_a_valid_linestring`
 //!   blocked-edge plumbing -> `blocking_suez_lengthens_the_route`
 //!   error contract        -> `bad_input_is_rejected_with_400`
 //!   blank `block=` entries -> `blank_block_entries_are_ignored_not_rejected`
@@ -24,6 +24,11 @@
 //! Gated off wasm32 because it spawns a process and opens sockets;
 //! `tests/golden_routes.rs` carries the same gate for the same reason.
 #![cfg(not(target_arch = "wasm32"))]
+// `float_cmp` is allowed at the crate root, as in tests/golden_routes.rs
+// and tests/route_smoke.rs, because exactness is the claim under test: a
+// self-route's distance is the literal `0.0`, and two requests for the
+// same route must serialise the identical `f64`.
+#![allow(clippy::float_cmp)]
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
@@ -100,9 +105,10 @@ fn build_or_locate_example() -> PathBuf {
         return candidate;
     }
 
-    let target_dir = std::env::var("OUT_DIR")
-        .map(|s| PathBuf::from(s).join("axum_example_e2e_target"))
-        .unwrap_or_else(|_| std::env::temp_dir().join("rustyroute_axum_example_e2e_target"));
+    let target_dir = std::env::var("OUT_DIR").map_or_else(
+        |_| std::env::temp_dir().join("rustyroute_axum_example_e2e_target"),
+        |s| PathBuf::from(s).join("axum_example_e2e_target"),
+    );
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let status = Command::new(&cargo)
         .arg("build")
@@ -265,7 +271,7 @@ fn distance_km(body: &str) -> f64 {
 }
 
 /// AC1. The whole point of the example: `Route.coordinates` is
-/// `(lat, lng)` (src/loader.rs:41-42) and GeoJSON positions are
+/// `(lat, lng)` (src/loader.rs:41-42) and `GeoJSON` positions are
 /// `[lng, lat]`, so the response must carry the swap.
 ///
 /// Marseille (43.30 N, 5.37 E) → Shanghai. The first position must open
@@ -320,11 +326,11 @@ fn route_returns_geojson_in_lng_lat_order() {
     );
 }
 
-/// AC1, the "valid GeoJSON" half. `Graph::route` returns exactly ONE
+/// AC1, the "valid `GeoJSON`" half. `Graph::route` returns exactly ONE
 /// coordinate when both endpoints snap to the same node
 /// (src/loader.rs:442-449, pinned by tests/route_smoke.rs:28-38), but
-/// RFC 7946 §3.1.4 requires a LineString to have two or more positions.
-/// Without the example's pad this response would be invalid GeoJSON.
+/// RFC 7946 §3.1.4 requires a `LineString` to have two or more positions.
+/// Without the example's pad this response would be invalid `GeoJSON`.
 #[test]
 fn self_route_still_emits_a_valid_linestring() {
     let server = start_server();

@@ -269,10 +269,9 @@ fn readme_edge_group_table_pass_tags_match_pass_groups() {
     // reads group names, so nothing else would catch it either.
     let rows = edge_group_rows(&readme);
     for (tag, public) in pairs {
-        let source = rows
+        let (_, source) = rows
             .iter()
             .find(|(group, _)| *group == public)
-            .map(|(_, source)| source.as_str())
             .unwrap_or_else(|| panic!("README.md has no edge-group row for `{public}`"));
         // The full phrase, not just the backticked tag: these twelve
         // groups are `pass`-tag derived and `menaiStrait` is the only
@@ -305,13 +304,19 @@ fn readme_sections_appear_in_ticket_order() {
         "## Data and features",
         "## Edge groups",
         "## Performance",
+        // Not in the ENG-4683 inventory: ENG-7047 added the release
+        // rollback procedure on main. It is maintainer material, so it
+        // sits after the reader-facing sections and before the legal
+        // ones.
+        "## Rollback",
         "## License and attribution",
         "## Contributing",
         "## Security",
     ];
     assert_eq!(
         headings, expected,
-        "README.md's sections must match the ENG-4683 inventory, in order"
+        "README.md's sections must match the ENG-4683 inventory (plus ENG-7047's \
+         `## Rollback`), in order"
     );
 }
 
