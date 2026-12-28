@@ -2,11 +2,10 @@ name: "release"
 
 # ENG-4692: cargo-dist ("dist") binary-distribution workflow.
 #
-# DORMANT UNTIL A CLI BINARY EXISTS. rustyroute has no [[bin]] target
-# today — the `cli` feature is a forward-declared placeholder (see
-# Cargo.toml:22-25, ENG-4xxx). Until that binary lands, a tag push
-# produces no binaries to attach; the release-plz workflow still
-# publishes the library to crates.io independently.
+# ACTIVE AS OF ENG-4682. The `rustyroute` binary now exists
+# (src/bin/rustyroute.rs, gated on the `cli` feature), so a tag push has
+# binaries to attach; the release-plz workflow still publishes the
+# library to crates.io independently.
 #
 # GENERATED-FILE CONTRACT: dist normally *generates* this workflow and
 # will flag hand-edits / out-of-date content on a real run. Before the
@@ -50,14 +49,14 @@ jobs:
           - target: x86_64-pc-windows-msvc
             os: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: ${{ matrix.target }}
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           shared-key: release-${{ matrix.target }}
       - name: Install dist

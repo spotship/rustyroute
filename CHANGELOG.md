@@ -17,13 +17,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `load_archive` quick-pass per PR on nightly, and `oss-fuzz/` stages the
   Google OSS-Fuzz project files (Dockerfile, build.sh, project.yaml) with a
   submission runbook for CNCF-grade continuous fuzzing.
+- Continuous performance signal (ENG-4690): a `criterion` benchmark suite
+  (`benches/route.rs`) covering the routing hot path — `Graph::load`,
+  `Graph::route` (open + Suez-blocked), the heavy 5km route, and the
+  13-group registry lookup — plus a `codspeed.yaml` workflow that reports
+  per-PR performance deltas vs `main` via `CodSpeedHQ/action@v4`. Benches
+  are authored against `codspeed-criterion-compat` (a drop-in criterion
+  replacement: plain criterion under `cargo bench`, instrumented under
+  `cargo codspeed`). `[skip-perf]` in a PR title bypasses the perf job.
+  Uploads authenticate to CodSpeed over OpenID Connect (`id-token: write`)
+  via the org's CodSpeed GitHub App — no `CODSPEED_TOKEN` secret required.
+- Release rollback documentation (ENG-7047): a `## Rollback` section in
+  `README.md` covering the `cargo yank`/`cargo yank --undo` commands,
+  the cargo-dist binary/homebrew surface a yank doesn't touch, the
+  yank-vs-patch-release rule, and how to confirm a yank via a fresh
+  scratch-project resolution.
 - Automated release pipeline (ENG-4692): `release-plz` opens a
   `chore: release vX.Y.Z` PR from conventional commits and, on merge,
   publishes to crates.io and creates the GitHub release/tag;
   `cargo-dist` config + `release.yaml` provide cross-platform binary
-  distribution (dormant until a CLI binary lands — see
-  `dist-workspace.toml`). Seeds this `CHANGELOG.md`, which `release-plz`
-  maintains going forward.
+  distribution (active as of ENG-4682, which lands the `rustyroute` CLI
+  binary — see `dist-workspace.toml`). Seeds this `CHANGELOG.md`, which
+  `release-plz` maintains going forward.
 
 ## [0.1.0] - 2026-07-22
 
