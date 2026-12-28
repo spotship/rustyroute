@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Continuous fuzzing (ENG-4691): a self-contained `fuzz/` cargo-fuzz
+  package (its own workspace root, excluded from the root build) with two
+  libFuzzer targets — `load_archive` (arbitrary bytes → `Graph::from_bytes`)
+  and `route_inputs` (fuzzed `from`/`to`/blocked composition against a fixed
+  graph) — plus a committed valid seed. A `fuzz` CI workflow runs a 60s
+  `load_archive` quick-pass per PR on nightly, and `oss-fuzz/` stages the
+  Google OSS-Fuzz project files (Dockerfile, build.sh, project.yaml) with a
+  submission runbook for CNCF-grade continuous fuzzing.
 - Continuous performance signal (ENG-4690): a `criterion` benchmark suite
   (`benches/route.rs`) covering the routing hot path — `Graph::load`,
   `Graph::route` (open + Suez-blocked), the heavy 5km route, and the
