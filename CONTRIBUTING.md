@@ -39,8 +39,7 @@ type: short imperative summary
 `ci`, `docs`, `revert`, `build`, `chore`.
 
 **Suggested scopes** (extend as the project grows): `crate`, `docs`,
-`legal`, `community`, `deps`, `infra`, and later `routing`, `graph`,
-`data`.
+`legal`, `community`, `deps`, `infra`, `routing`, `graph`, `data`.
 
 Use the present tense and the imperative mood ("add", not "added").
 
@@ -102,8 +101,9 @@ cargo build --target wasm32-unknown-unknown --no-default-features
 cargo package --allow-dirty --list
 ```
 
-These match the clippy, test, doc and wasm flags CI runs (CI also
-runs coverage, which needs no local step). The wasm build needs
+These match the clippy, test, doc and wasm flags CI runs. CI also
+runs coverage, `cargo deny`, `cargo audit`, a fuzz smoke run and the
+benchmarks, none of which needs a local step. The wasm build needs
 `rustup target add wasm32-unknown-unknown` once.
 
 If your change only touches non-Rust files (e.g. docs, GitHub config,
