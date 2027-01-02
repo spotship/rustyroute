@@ -14,11 +14,11 @@ cargo-fuzz = true
 [workspace]
 
 [dependencies]
-libfuzzer-sys = "0.4"
+libfuzzer-sys = "0.4.13"
 # No `derive` feature: `RouteInput` implements `Arbitrary` by hand (to bound
 # the blocked-set length), so the derive macro would be dead weight in the
 # fuzz and OSS-Fuzz builds.
-arbitrary = "1"
+arbitrary = "1.5.0"
 
 [dependencies.rustyroute]
 path = ".."

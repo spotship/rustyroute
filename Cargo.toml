@@ -44,9 +44,9 @@ path = "src/bin/rustyroute.rs"
 required-features = ["cli"]
 
 [dependencies]
-pathfinding = "4.17.0"
+pathfinding = "4.18.0"
 rkyv = { version = "0.8.18", default-features = false, features = ["alloc", "bytecheck"] }
-thiserror = "2.0.21"
+thiserror = "2.0.27"
 # MUST stay on ONE line: tests/changelog.rs:32-43 derives the crate
 # version by returning the first Cargo.toml line that trims to a
 # `version`-prefixed string, so a multi-line inline table here would
@@ -81,8 +81,8 @@ serde_json = "1.0.157"
 # takes a tokio::net::TcpListener, which that feature gates. axum's own
 # `tokio` feature would activate it transitively, but the example names
 # the path directly, so we declare it directly.
-axum = "0.8"
-tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }
+axum = "0.8.9"
+tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread"] }
 # ENG-4690: CodSpeed's drop-in criterion replacement. Behaves as plain
 # criterion under `cargo bench` (incl. html_reports) and registers benches
 # with the CodSpeed harness under `cargo codspeed`. Re-exports the full
